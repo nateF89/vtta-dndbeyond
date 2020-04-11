@@ -54,6 +54,27 @@ let getEquipped = data => {
     return data.equipped;
 };
 
+/**
+ * Gets Limited uses information, if any
+ * uses: { value: 0, max: 0, per: null }
+ */
+let getUses = data => {
+  if (data.limitedUse !== undefined && data.limitedUse !== null){
+    let resetType = DICTIONARY.resets.find(
+      reset => reset.id == data.limitedUse.resetType
+    );
+    return {
+      max: data.limitedUse.maxUses,
+      value: data.limitedUse.numberUsed
+        ? data.limitedUse.maxUses - data.limitedUse.numberUsed
+        : data.limitedUse.maxUses,
+      per: resetType.value,
+    };
+  } else {
+    return { value: 0, max: 0, per: null };
+  };
+};
+
 export default function parseTool(data, character) {
   /**
    * MAIN parseTool
@@ -121,6 +142,8 @@ export default function parseTool(data, character) {
 
   /* identified: true, */
   tool.data.identified = true;
+
+  tool.data.uses = getUses(data);
 
   return tool;
 }
